@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жагсаалтаас Мөр Хайгч (Апп)</title>
+    
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Мөр%20Хайгч%20Апп%22,%22short_name%22:%22Мөр%20Хайгч%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23f4f4f9%22,%22theme_color%22:%22%23007bff%22}">
+    <meta name="theme-color" content="#007bff">
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        h2 { color: #333; text-align: center; }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #0056b3; }
+        
+        /* Мөр дугаарлагчтай Textarea-н загвар */
+        .editor-container {
+            display: flex;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            background-color: #fff;
+            height: 250px;
+            overflow: hidden;
+        }
+        .line-numbers {
+            padding: 12px 5px;
+            background-color: #e9ecef;
+            border-right: 1px solid #ccc;
+            text-align: right;
+            color: #666;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow: hidden;
+            user-select: none;
+            min-width: 35px;
+        }
+        textarea#jagsaalt {
+            width: 100%;
+            height: 100%;
+            padding: 12px;
+            border: none;
+            resize: none;
+            outline: none;
+            font-size: 14px;
+            line-height: 1.5;
+            font-family: monospace;
+            white-space: pre; 
+            overflow: auto;
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        #ur-dun {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-left: 5px solid #28a745;
+            border-radius: 4px;
+        }
+        .mor-item {
+            background: white;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .mor-number {
+            color: #007bff;
+            font-weight: bold;
+            margin-right: 10px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .mor-number:hover {
+            color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Урт жагсаалтаас мөр хайх</h2>
+    
+    <label for="jagsaalt">1. Урт жагсаалтаа энд хуулж тавина уу:</label>
+    <div class="editor-container">
+        <div id="line-numbers" class="line-numbers">1</div>
+        <textarea id="jagsaalt" wrap="off" placeholder="Үгсээ мөр мөрөөр нь энд хуулна уу..."></textarea>
+    </div>
+
+    <label for="haihUg">2. Хайх үг:</label>
+    <input type="text" id="haihUg" placeholder="Хайх үгээ бичнэ үү...">
+
+    <button onclick="ugeerHaih()">Хайх</button>
+
+    <h3>Үр дүн:</h3>
+    <div id="ur-dun">Энд үр дүн харагдана...</div>
+
+    <script>
+        const textarea = document.getElementById('jagsaalt');
+        const lineNumbers = document.getElementById('line-numbers');
+
+        function updateLineNumbers() {
+            const linesCount = textarea.value.split('\n').length;
+            let numbersHtml = '';
+            for (let i = 1; i <= linesCount; i++) {
+                numbersHtml += i + '<br>';
+            }
+            lineNumbers.innerHTML = numbersHtml;
+        }
+
+        textarea.addEventListener('input', updateLineNumbers);
+        
+        textarea.addEventListener('scroll', () => {
+            lineNumbers.scrollTop = textarea.scrollTop;
+        });
+
+        function ugeerHaih() {
+            const jagsaaltText = textarea.value;
+            const haihUg = document.getElementById('haihUg').value.trim().toLowerCase();
+            const urDunDiv = document.getElementById('ur-dun');
+
+            if (!jagsaaltText || !haihUg) {
+                urDunDiv.innerHTML = "<span style='color: red;'>Жагсаалт эсвэл хайх үг хоосон байна!</span>";
+                return;
+            }
+
+            const mornuud = jagsaaltText.split('\n');
+            let htmlUrDun = "";
+            let tooluur = 0;
+
+            for (let i = 0; i < mornuud.length; i++) {
+                if (mornuud[i].toLowerCase().includes(haihUg)) {
+                    tooluur++;
+                    htmlUrDun += `<div class="mor-item"><span class="mor-number" onclick="morRuuOchih(${i})">[Мөр ${i + 1}]:</span> ${mornuud[i]}</div>`;
+                }
+            }
+
+            if (tooluur > 0) {
+                urDunDiv.style.borderLeftColor = "#28a745";
+                urDunDiv.innerHTML = htmlUrDun; // Илүү тайлбар үгсийг устгаж, зөвхөн үр дүнг хэвлэнэ
+            } else {
+                urDunDiv.style.borderLeftColor = "#dc3545";
+                urDunDiv.innerHTML = `<span style='color: #dc3545;'>"${document.getElementById('haihUg').value}" гэдэг үг олдсонгүй.</span>`;
+            }
+        }
+
+        function morRuuOchih(morIndex) {
+            const lines = textarea.value.split('\n');
+            let startPos = 0;
+            
+            for(let i = 0; i < morIndex; i++) {
+                startPos += lines[i].length + 1;
+            }
+            const endPos = startPos + lines[morIndex].length;
+
+            textarea.focus();
+            textarea.setSelectionRange(startPos, endPos);
+            
+            const lineHeight = parseInt(getComputedStyle(textarea).lineHeight);
+            textarea.scrollTop = morIndex * lineHeight;
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const code = `
+                    self.addEventListener('install', e => self.skipWaiting());
+                    self.addEventListener('fetch', e => e.respondWith(fetch(e.request)));
+                `;
+                const blob = new Blob([code], { type: 'application/javascript' });
+                const workerUrl = URL.createObjectURL(blob);
+                
+                navigator.serviceWorker.register(workerUrl)
+                    .then(reg => console.log('Апп систем амжилттай бүртгэгдлээ!'))
+                    .catch(err => console.log('Алдаа:', err));
+            });
+        }
+    </script>
+
+</body>
+</html>
